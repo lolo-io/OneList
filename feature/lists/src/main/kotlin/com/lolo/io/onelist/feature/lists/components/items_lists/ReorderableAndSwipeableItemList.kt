@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
@@ -13,16 +15,19 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.lolo.io.onelist.core.data.shared_preferences.SharedPreferencesHelper
 import com.lolo.io.onelist.core.model.Item
 import com.lolo.io.onelist.core.model.preview
 import com.lolo.io.onelist.core.designsystem.preview.ThemedPreview
@@ -32,11 +37,15 @@ import com.lolo.io.onelist.feature.lists.components.core.reorderable_swipeable_l
 import com.lolo.io.onelist.feature.lists.components.core.reorderable_swipeable_list.swipeableRowScope
 import com.lolo.io.onelist.feature.lists.components.dialogs.components.ScopedComposable
 import kotlinx.coroutines.delay
+import me.gingerninja.lazylist.hijacker.rememberLazyGridStateHijacker
 import kotlinx.coroutines.launch
 
 class SwipeableLazyListState(
-    val listState: LazyListState
+    val listState: LazyListState,
+    val gridState: LazyGridState,
 ) {
+    var columns by mutableIntStateOf(SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT)
+
     val swipeStates = mutableStateMapOf<Long, SwipeState>()
 
     fun setSwipeState(item: Item, state: SwipeState) {
@@ -46,15 +55,23 @@ class SwipeableLazyListState(
     fun resetSwipeState(item: Item) {
         swipeStates[item.id] = SwipeState.NONE
     }
+
+    suspend fun animateScrollToTop() {
+        if (columns <= 1) listState.animateScrollToItem(0)
+        else gridState.animateScrollToItem(0)
+    }
 }
 
 @Composable
-fun rememberSwipeableLazyListState(): SwipeableLazyListState {
+fun rememberSwipeableLazyListState(
+    columns: Int = SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT
+): SwipeableLazyListState {
     val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
 
     return remember { // todo add Saved to hold swipe after configuration change
-        SwipeableLazyListState(listState)
-    }
+        SwipeableLazyListState(listState, gridState)
+    }.apply { this.columns = columns }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,9 +114,31 @@ fun ReorderableAndSwipeableItemList(
             listState = swipeableListState.listState,
             enabled = !isReordering
         )
+        rememberLazyGridStateHijacker(
+            gridState = swipeableListState.gridState,
+            enabled = !isReordering
+        )
+
+        // List and grid keep separate scroll states: carry the position over on switch.
+        // Saveable, so a configuration change does not count as a switch.
+        val isGrid = swipeableListState.columns > 1
+        var wasGrid by rememberSaveable { mutableStateOf(isGrid) }
+        LaunchedEffect(isGrid) {
+            if (isGrid == wasGrid) return@LaunchedEffect
+            wasGrid = isGrid
+            with(swipeableListState) {
+                if (isGrid) {
+                    gridState.scrollToItem(listState.firstVisibleItemIndex)
+                } else {
+                    listState.scrollToItem(gridState.firstVisibleItemIndex)
+                }
+            }
+        }
         ReorderableList(
             modifier = modifier,
             listState = swipeableListState.listState,
+            gridState = swipeableListState.gridState,
+            columns = swipeableListState.columns,
             items = items,
             itemKey = { it.id },
             canReorder = { item1, item2 -> item1.done == item2.done },

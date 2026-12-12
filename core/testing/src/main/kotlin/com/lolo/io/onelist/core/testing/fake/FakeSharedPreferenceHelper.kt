@@ -20,6 +20,15 @@ class FakeSharedPreferenceHelper : SharedPreferencesHelper {
     private val _selectedListIndexStateFlow = MutableStateFlow(0)
     override val selectedListIndexStateFlow: StateFlow<Int>
         get() = _selectedListIndexStateFlow.asStateFlow()
+    override var itemsColumns: Int
+        get() = _itemsColumnsStateFlow.value
+        set(value) {
+            _itemsColumnsStateFlow.value = value
+        }
+    private val _itemsColumnsStateFlow =
+        MutableStateFlow(SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT)
+    override val itemsColumnsStateFlow: StateFlow<Int>
+        get() = _itemsColumnsStateFlow.asStateFlow()
     override var canAccessBackupUri: Boolean = true
     private set // bc interface is a val
 
@@ -35,6 +44,7 @@ class FakeSharedPreferenceHelper : SharedPreferencesHelper {
         theme = "light"
         firstLaunch = false
         _selectedListIndexStateFlow.value = 0
+        _itemsColumnsStateFlow.value = SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT
         canAccessBackupUri = true
 
     }

@@ -12,6 +12,9 @@ interface SharedPreferencesHelper {
         const val THEME_PREF: String = "theme"
         const val FIRST_LAUNCH_PREF = "firstLaunch"
         const val PREFER_USE_FILES_PREF = "preferUseFiles"
+        const val ITEMS_COLUMNS_PREF = "itemsColumns"
+
+        const val ITEMS_COLUMNS_DEFAULT = 1
 
         const val THEME_AUTO = "auto"
         const val THEME_LIGHT = "light"
@@ -27,5 +30,8 @@ interface SharedPreferencesHelper {
     var preferUseFiles: Boolean
     var selectedListIndex: Int
     val selectedListIndexStateFlow: StateFlow<Int>
+    /** Written by the settings screen only, through its ListPreference */
+    val itemsColumns: Int
+    val itemsColumnsStateFlow: StateFlow<Int>
     val canAccessBackupUri: Boolean
 }

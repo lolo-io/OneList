@@ -23,4 +23,5 @@
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_dynamic">Dynamique (Basé sur votre fond d\'écran)</string>
+    <string name="settings_items_columns">Nombre de colonnes</string>
 </resources>
