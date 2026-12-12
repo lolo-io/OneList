@@ -11,6 +11,14 @@
             android:key="theme"
             android:title="Theme"
             app:useSimpleSummaryProvider="true" />
+        <DropDownPreference
+            android:defaultValue="1"
+            android:entries="@array/items_columns_values"
+            android:entryValues="@array/items_columns_values"
+            android:icon="@drawable/ic_settings_columns_24dp"
+            android:key="itemsColumns"
+            android:title="@string/settings_items_columns"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="cat_backup"

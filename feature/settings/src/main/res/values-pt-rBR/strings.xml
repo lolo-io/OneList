@@ -23,4 +23,5 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_dynamic">Dynamic (Based on your wallpaper)</string>
+    <string name="settings_items_columns">Número de colunas</string>
 </resources>

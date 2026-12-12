@@ -2,6 +2,7 @@ package com.lolo.io.onelist.core.data.shared_preferences
 
 import android.app.Activity
 import android.app.Application
+import androidx.preference.PreferenceManager
 import com.lolo.io.onelist.core.data.utils.TEST_FILES_FOLDER_PATH
 import com.lolo.io.onelist.core.testing.util.withActivity
 import org.junit.Test
@@ -112,6 +113,29 @@ class SharedPreferencesHelperTest {
                 changePref = { selectedListIndex = 10 },
                 expected = 10,
                 actual = { selectedListIndex }
+            )
+        }
+    }
+
+    @Test
+    fun itemsColumnsStateFlow_followsPreferenceWrittenBySettingsScreen() {
+        withActivity {
+            val sharedPreferencesHelper = SharedPreferencesHelperImpl(
+                this.application.applicationContext as Application
+            )
+            // The settings screen writes the raw String value through a ListPreference
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putString(SharedPreferencesHelper.ITEMS_COLUMNS_PREF, "2")
+                .commit()
+            assertEquals(2, sharedPreferencesHelper.itemsColumns)
+            assertEquals(2, sharedPreferencesHelper.itemsColumnsStateFlow.value)
+
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putString(SharedPreferencesHelper.ITEMS_COLUMNS_PREF, "not a number")
+                .commit()
+            assertEquals(
+                SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT,
+                sharedPreferencesHelper.itemsColumnsStateFlow.value
             )
         }
     }

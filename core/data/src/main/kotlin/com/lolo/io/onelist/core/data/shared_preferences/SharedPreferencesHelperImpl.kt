@@ -1,6 +1,7 @@
 package com.lolo.io.onelist.core.data.shared_preferences
 
 import android.app.Application
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import androidx.preference.PreferenceManager
@@ -77,6 +78,28 @@ class SharedPreferencesHelperImpl(
 
     private val _selectedListIndexStateFlow = MutableStateFlow(selectedListIndex)
     override val selectedListIndexStateFlow = _selectedListIndexStateFlow.asStateFlow()
+
+    // Stored as a String: written by a ListPreference in the settings screen
+    override val itemsColumns: Int
+        get() = getPref(SharedPreferencesHelper.ITEMS_COLUMNS_PREF)?.toIntOrNull()
+            ?.coerceAtLeast(1)
+            ?: SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT
+
+    private val _itemsColumnsStateFlow = MutableStateFlow(itemsColumns)
+    override val itemsColumnsStateFlow = _itemsColumnsStateFlow.asStateFlow()
+
+    // Kept as a field: SharedPreferences only holds a weak reference to its listeners
+    private val preferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            // key is null when the preferences are cleared (API 30+)
+            if (key == null || key == SharedPreferencesHelper.ITEMS_COLUMNS_PREF) {
+                _itemsColumnsStateFlow.value = itemsColumns
+            }
+        }
+
+    init {
+        sharedPreferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
+    }
 
     override val canAccessBackupUri
         get() = backupUri?.let {

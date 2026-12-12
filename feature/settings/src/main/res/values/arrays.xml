@@ -8,4 +8,11 @@
         <item>Light</item>
         <item>Dark</item>
     </string-array>
+    <!-- Used both as values and as labels: the labels are just the number of columns -->
+    <string-array name="items_columns_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
 </resources>

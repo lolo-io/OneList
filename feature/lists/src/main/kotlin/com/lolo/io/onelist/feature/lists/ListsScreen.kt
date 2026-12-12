@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lolo.io.onelist.core.data.shared_preferences.SharedPreferencesHelper
 import com.lolo.io.onelist.core.data.utils.TestTags
 import com.lolo.io.onelist.core.designsystem.space
 import com.lolo.io.onelist.core.model.Item
@@ -73,6 +74,7 @@ fun ListsScreen(
     val selectedList = viewModel.selectedList.collectAsStateWithLifecycle().value
     val displayedItems = viewModel.displayedItems.collectAsStateWithLifecycle().value
     val refreshing = viewModel.isRefreshing.collectAsStateWithLifecycle().value
+    val itemsColumns = viewModel.itemsColumns.collectAsStateWithLifecycle().value
 
 
     val errorMessage = viewModel.errorMessage.collectAsStateWithLifecycle().value
@@ -126,7 +128,8 @@ fun ListsScreen(
         displayedItems = displayedItems,
         refreshing = refreshing,
         actions = listScreenActions,
-        navigateToSettings = navigateToSettings
+        navigateToSettings = navigateToSettings,
+        itemsColumns = itemsColumns,
     )
 }
 
@@ -137,7 +140,8 @@ internal fun ListsScreenUI(
     displayedItems: List<Item>,
     refreshing: Boolean,
     actions: ListScreenActions,
-    navigateToSettings: () -> Unit
+    navigateToSettings: () -> Unit,
+    itemsColumns: Int = SharedPreferencesHelper.ITEMS_COLUMNS_DEFAULT,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -149,7 +153,7 @@ internal fun ListsScreenUI(
     var showDialog by rememberSaveable { mutableStateOf(DialogShown.None) }
     var editedItem by remember { mutableStateOf<Item?>(null) }
 
-    val swipeableListState = rememberSwipeableLazyListState()
+    val swipeableListState = rememberSwipeableLazyListState(itemsColumns)
 
     Column(
         modifier = Modifier
@@ -243,7 +247,7 @@ internal fun ListsScreenUI(
                 addItemTitle = ""
                 addItemComment = ""
                 coroutineScope.launch {
-                    swipeableListState.listState.animateScrollToItem(0)
+                    swipeableListState.animateScrollToTop()
                 }
             })
 

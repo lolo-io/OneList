@@ -52,6 +52,8 @@ class ListScreenViewModel(
     )
 
 
+    val itemsColumns = preferences.itemsColumnsStateFlow
+
     private val _errorMessage = MutableStateFlow<UIString?>(null)
     val errorMessage = _errorMessage.asStateFlow()
 
